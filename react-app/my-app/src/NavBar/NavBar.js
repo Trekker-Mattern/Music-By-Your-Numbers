@@ -7,23 +7,19 @@ function NavBar({changeState}) {
       <table>
         <tr>
           <td>
-            <a onClick={() => changeState(states.HOME)}>Home</a>
+            <img src="/music_by_your_numbers_logo.png" alt="Logo" />
           </td>
           <td>
-            <a onClick={() => changeState(states.SEARCH)}>Search / Query</a>
+            <p onClick={() => changeState(states.HOME)}>Home</p>
           </td>
           <td>
-            <a onClick={() => changeState(states.IMPORT)}>Import</a>
+            <p onClick={() => changeState(states.SEARCH)}>Search / Query</p>
           </td>
           <td>
-            <a onClick={() => changeState(states.PROFILE)}>Profile</a>
+            <p onClick={() => changeState(states.IMPORT)}>Import</p>
           </td>
-        </tr>
-      </table>
-      <table id="navbar-right">
-        <tr>
           <td>
-            <a href="https://github.com/Trekker-Mattern">GitHub</a>
+            <p onClick={() => changeState(states.PROFILE)}>Profile</p>
           </td>
         </tr>
       </table>
