@@ -86,7 +86,7 @@ ALTER TABLE rating ADD song_name VARCHAR(50);
 ALTER TABLE rating DROP COLUMN song_name;
 
 ALTER TABLE rating DROP FOREIGN KEY user_key;
-ALTER TABLE rating ADD FOREIGN KEY user_key(user_id) REFERENCES user(uid) ON DELETE CASCADE;
+ALTER TABLE rating ADD FOREIGN KEY user_key(posted_user) REFERENCES user(uid) ON DELETE CASCADE;
 
 
 
