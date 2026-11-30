@@ -12,6 +12,7 @@ app.get('/test', (req, res) => {
 
 const port = 5001;
 
+// Get all songs
 app.get('/api/songs', async (req, res) => {
     try {
       const [songs] = await db.query(`
@@ -26,6 +27,48 @@ app.get('/api/songs', async (req, res) => {
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: 'Could not load songs' });
+    }
+  });
+
+  // Get a specific song by ID
+app.get('/api/songs/:id', async (req, res) => {
+    const songId = req.params.id;
+    try {
+      const [songs] = await db.query(`
+        SELECT song.song_id, song.song_name, artist.artist_name,
+            album.album_name, album.year_produced
+        FROM song
+        INNER JOIN album ON song.album_id = album.album_id
+        INNER JOIN artist ON album.artist_id = artist.artist_id
+        WHERE song.song_id = ?
+      `, [songId]);
+      res.json(songs);
+    }
+    catch (error) {
+      console.error(error);
+      res.status(500).json({ error: 'Could not load song' });
+    }
+  });
+
+// Find albums that contain a song that a user has rated 4 or more.
+app.get('/api/songs/filter/:filter', async (req, res) => {
+    const filter = req.params.filter;
+    try {
+      const [songs] = await db.query(`
+        SELECT album_name, artist_name FROM album NATURAL JOIN 
+        artist 
+        WHERE album_id IN 
+        (SELECT album_id 
+            FROM song INNER JOIN rating ON
+             song.song_id=rating.song_id INNER JOIN user ON 
+             rating.posted_user=user.uid 
+             WHERE rating.val > 4
+        );`
+      );
+      res.json(songs);
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: 'Could not load filtered songs' });
     }
   });
 
