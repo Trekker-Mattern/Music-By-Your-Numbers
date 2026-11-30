@@ -20,7 +20,7 @@ app.get('/api/songs', async (req, res) => {
         FROM song
         INNER JOIN album ON song.album_id = album.album_id
         INNER JOIN artist ON album.artist_id = artist.artist_id
-        ORDER BY song.song_name, song.song_id
+        ORDER BY album.album_name, song.song_name
       `);
       res.json(songs);
     } catch (error) {
