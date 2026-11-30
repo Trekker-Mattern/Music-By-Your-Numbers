@@ -1,0 +1,41 @@
+#navbar {
+  position: sticky;
+  top: 0;
+  overflow: hidden;
+  background-color: #004e17;
+  border: 5px solid #004e17;
+  border-bottom: 5px solid #000000;
+}
+
+/* Navbar links */
+#navbar p {
+  float: left;
+  display: block;
+  color: #f2f2f2;
+  text-align: center;
+  text-decoration: none;
+  font-weight: bold;
+
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+  padding-top: 8px;
+  padding-bottom: 10px;
+  border-radius: 3px;
+  margin: 0.2rem;
+}
+#navbar p:hover {
+  background-color: #003f13;
+  color: rgb(255, 255, 255);
+}
+
+img {
+  height: 50px;
+  width: auto;
+  margin-right: 1rem;
+  margin-left: 1rem;
+  border-radius: 3px;
+}
+/* Page content */
+.content {
+  padding: 16px;
+}

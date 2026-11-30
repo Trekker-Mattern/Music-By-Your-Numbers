@@ -1,6 +1,24 @@
+import './App.css';
+import NavBar from './NavBar/NavBar';
+import Home from './Home/Home';
+import Search from './Search/Search';
+import Import from './Import/Import';
+import Profile from './Profile/Profile';
 import { useEffect, useState } from 'react';
 
+export const states = {
+    HOME: 'HOME',
+    SEARCH: 'SEARCH',
+    IMPORT: 'IMPORT',
+    PROFILE: 'PROFILE',
+  };
+export let currentState = states.HOME;
+
+
 function App() {
+
+  const [currentState, setCurrentState] = useState(states.HOME);
+
   const [songs, setSongs] = useState(null);
   const [error, setError] = useState('');
 
@@ -22,7 +40,32 @@ function App() {
     loadSongs();
   }, []);
 
+    // Determine which page to display
+    function renderPage() {
+
+        switch(currentState) {
+
+            case states.HOME:
+                return <Home />;
+            case states.SEARCH:
+                return <Search />;
+            case states.IMPORT:
+                return <Import />;
+            case states.PROFILE:
+                return <Profile />;
+
+            default:
+                return <Home />;
+        }
+    }
+  
   return (
+    <>
+    <div className="App">
+      <NavBar changeState={setCurrentState} />
+      {renderPage()}
+      <header className="App-header"></header>
+    </div>
     <main>
       <h1>Songs</h1>
       {error && <p role="alert">Could not load songs. {error}</p>}
@@ -51,6 +94,9 @@ function App() {
         </table>
       )}
     </main>
+    </>
+
+
   );
 }
 
