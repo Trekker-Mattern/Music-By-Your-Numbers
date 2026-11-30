@@ -3,6 +3,7 @@
   top: 0;
   overflow: hidden;
   background-color: #333;
+  border-left: 10px solid #333;
 }
 
 /* Navbar links */
@@ -11,8 +12,17 @@
   display: block;
   color: #f2f2f2;
   text-align: center;
-  padding: 14px;
   text-decoration: none;
+
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+  padding-top: 8px;
+  padding-bottom: 10px;
+  margin: 1rem;
+}
+#navbar a:hover {
+  background-color: #494949;
+  color: rgb(255, 255, 255);
 }
 
 /* Page content */
