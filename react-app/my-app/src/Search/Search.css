@@ -1,0 +1,16 @@
+#searchpage {
+    height: 100%;
+    width: 100%;
+}
+
+.song-table {
+    margin: 0 auto;
+    width: 75%;
+    border-collapse: collapse;
+    border: 1px solid #081c15;
+}
+.song-table th, .song-table td {
+    border: 1px solid #081c15;
+    padding: 8px;
+    text-align: left;
+}

@@ -1,0 +1,16 @@
+# Color Scheme
+
+[Color Scheme Image](/react-app/my-app/public/music_by_your_numbers_color_scheme.png) \
+Listed From Darkest To Lightest
+
+| Hex Code (HTML + CSS) |
+| ------ |
+| #081c15 |
+| #1b4332 |
+| #2d6a4f |
+| #40916c |
+| #52b788 |
+| #74c69d |
+| #95d5b2 |
+| #b7e4c7 |
+| #d8f3dc |
