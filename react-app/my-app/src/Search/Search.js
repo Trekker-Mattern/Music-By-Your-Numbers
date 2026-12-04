@@ -17,8 +17,22 @@ export default function Search() {
       <p>This is the search page content.</p>
       <hr></hr>
       <input type="text" placeholder="Enter your search query here..."></input>
-      <button onClick={() => setSongsFromBackend(setSongs, setError)}>Search</button>
+      <button onClick={() => setSongsFromBackend(setSongs, setError, getTextFromInput())}>Search</button>
     </div>
+
+    <table className="query-table">
+      <thead>
+        <tr>
+          <th scope="col">Queries</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><button onClick={() => setSongsFromBackend(setSongs, setError, `songs/name/${encodeURIComponent(getTextFromInput())}`)}>Search For Name</button></td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
 
     <br></br>
 
@@ -55,10 +69,13 @@ export default function Search() {
   );
 }
 
-async function setSongsFromBackend(setSongs, setError) {
-  const [songs, error] = await queryBackend(getTextFromInput());
-  setSongs(songs);
-  setError(error);
+async function setSongsFromBackend(setSongs, setError, query='') {
+  if (query === '') {
+    query = "songs";
+  }
+  const [songResults, errorMessage] = await queryBackend(query);
+  setSongs(songResults);
+  setError(errorMessage);
 }
 
 function getTextFromInput() {
@@ -73,8 +90,9 @@ function getTextFromInput() {
 async function queryBackend(query){
   let songs = null;
   let error = null;
+  let httprequest = `http://localhost:5001/api/${query}`;
   try {
-    const response = await fetch('http://localhost:5001/api/songs');
+    const response = await fetch(httprequest);
 
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);

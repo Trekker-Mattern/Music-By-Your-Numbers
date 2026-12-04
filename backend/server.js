@@ -73,6 +73,44 @@ app.get('/api/albums/filter/:filter', async (req, res) => {
     }
   });
 
+  app.get('/api/songs/name/:name', async (req, res) => {
+    const name = req.params.name;
+    console.log(`Searching for songs with name: ${name}`);
+    if (!name) {
+      try {
+        const [songs] = await db.query(`
+          SELECT song.song_id, song.song_name, artist.artist_name,
+                album.album_name, album.year_produced
+          FROM song
+          INNER JOIN album ON song.album_id = album.album_id
+          INNER JOIN artist ON album.artist_id = artist.artist_id
+          ORDER BY song.song_name, song.song_id
+        `);
+        res.json(songs);
+        return songs;
+      } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: 'Could not load songs' });
+      }
+    }
+
+    try {
+      const [songs] = await db.query(`
+        SELECT song.song_id, song.song_name, artist.artist_name,
+               album.album_name, album.year_produced
+        FROM song
+        INNER JOIN album ON song.album_id = album.album_id
+        INNER JOIN artist ON album.artist_id = artist.artist_id
+        WHERE song.song_name LIKE ?
+        ORDER BY song.song_name, song.song_id
+      `, [`%${name}%`]);
+      res.json(songs);
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: 'Could not load songs' });
+    }
+  });
+
 app.listen(port, (error) => {
     if (error) throw error;
     console.log(`Server running at http://localhost:${port}/test`);

@@ -14,3 +14,10 @@
     padding: 8px;
     text-align: left;
 }
+
+.query-table {
+    margin: 0 auto;
+    width: 75%;
+    border-collapse: collapse;
+    border: 1px solid #081c15;
+}
