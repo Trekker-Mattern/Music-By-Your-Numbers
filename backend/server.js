@@ -50,8 +50,8 @@ app.get('/api/songs/:id', async (req, res) => {
     }
   });
 
-// Find albums that contain a song that a user has rated 4 or more.
-app.get('/api/songs/filter/:filter', async (req, res) => {
+// Find albums that contain a song that a user has rated $filter or more.
+app.get('/api/albums/filter/:filter', async (req, res) => {
     const filter = req.params.filter;
     try {
       const [songs] = await db.query(`
@@ -62,8 +62,9 @@ app.get('/api/songs/filter/:filter', async (req, res) => {
             FROM song INNER JOIN rating ON
              song.song_id=rating.song_id INNER JOIN user ON 
              rating.posted_user=user.uid 
-             WHERE rating.val > 4
-        );`
+             WHERE rating.val >= ?
+        );`,
+		[filter]
       );
       res.json(songs);
     } catch (error) {
