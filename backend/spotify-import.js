@@ -58,6 +58,7 @@ async function savePlaylist(playlist, userId) {
   const connection = await db.getConnection();
   try {
     await connection.beginTransaction();
+    // Create playlist entry 
     const [saved] = await connection.execute(
       `INSERT INTO playlist (playlist_name, spotify_playlist_id, imported_by)
        VALUES (?, ?, ?)

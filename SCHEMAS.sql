@@ -10,23 +10,26 @@ CREATE TABLE IF NOT EXISTS user (
 );
 
 CREATE TABLE IF NOT EXISTS rating (
-    rating_id INT PRIMARY KEY,
+    rating_id INT PRIMARY KEY AUTO_INCREMENT,
     val INT NOT NULL,
     rating_comment VARCHAR(100),
     posted_user INT NOT NULL,
     FOREIGN KEY (posted_user)
         REFERENCES user (uid)
+    UNIQUE (posted_user, song_id)
 );
 
 CREATE TABLE IF NOT EXISTS artist (
-    artist_id INT PRIMARY KEY,
-    artist_name VARCHAR(30) NOT NULL,
+    artist_id INT PRIMARY KEY AUTO_INCREMENT,
+    artist_name VARCHAR(255) NOT NULL,
     founded_date DATE,
     founded_city VARCHAR(30)
 );
 
 CREATE TABLE IF NOT EXISTS album (
-    album_id INT PRIMARY KEY,
+    album_id INT PRIMARY KEY AUTO_INCREMENT,
+    album_name VARCHAR(255),
+    ADD spotify_album_id VARCHAR(22) COLLATE utf8mb4_bin UNIQUE,
     artist_id INT NOT NULL,
     song_count INT NOT NULL,
     year_produced YEAR,
@@ -36,8 +39,9 @@ CREATE TABLE IF NOT EXISTS album (
 );
 
 CREATE TABLE IF NOT EXISTS song (
-    song_id INT PRIMARY KEY,
-    song_name VARCHAR(50),
+    song_id INT PRIMARY KEY AUTO_INCREMENT,
+    song_name VARCHAR(255),
+    spotify_track_id VARCHAR(22) COLLATE utf8mb4_bin UNIQUE,
     album_id INT,
     artist_id INT NOT NULL,
     duration_seconds INT,
@@ -49,8 +53,13 @@ CREATE TABLE IF NOT EXISTS song (
 
 
 CREATE TABLE IF NOT EXISTS playlist (
-    playlist_id INT PRIMARY KEY,
-    playlist_name VARCHAR(30)
+    playlist_id INT PRIMARY KEY AUTO_INCREMENT,
+    playlist_name VARCHAR(255),
+    spotify_playlist_id VARCHAR(22) COLLATE utf8mb4_bin,
+    imported_by INT,
+    FOREIGN KEY (imported_by)
+        REFERENCES user (uid),
+        UNIQUE (imported_by, spotify_playlist_id)
 );
 
 CREATE TABLE IF NOT EXISTS playlist_songs (
@@ -69,9 +78,9 @@ CREATE TABLE IF NOT EXISTS playlist_songs (
 ALTER TABLE song ADD CONSTRAINT duration_constraint CHECK (duration_seconds > 0);
 
 -- Album
-ALTER TABLE album ADD CONSTRAINT song_count_constraint CHECK (song_count > 1);
+--ALTER TABLE album ADD CONSTRAINT song_count_constraint CHECK (song_count > 1);
 ALTER TABLE album ADD CONSTRAINT year_produced_constraint CHECK (year_produced BETWEEN '1700' AND '2027'); -- using fixed year for Current Date Valid until class ends
-ALTER TABLE album ADD album_name VARCHAR(50);
+
 
 -- User
 ALTER TABLE user ADD CONSTRAINT number_of_ratings_constraint CHECK (number_of_ratings >= 0);
