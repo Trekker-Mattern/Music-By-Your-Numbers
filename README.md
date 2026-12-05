@@ -16,3 +16,11 @@ Database Project for CSC436
    `http://127.0.0.1:3000/#profile` and select **Connect Spotify**.
 
 Local sessions are held in memory and expire when the backend restarts.
+
+## Import a playlist
+
+After applying migration 003, restart Express and connect Spotify again to
+approve playlist access. Open **Import**, paste an open.spotify.com playlist
+link you own or collaborate on, and preview the tracks. **Import playlist**
+saves the unique tracks and opens their rating table. Reimport the playlist
+to update its membership while keeping ratings for previously imported songs.

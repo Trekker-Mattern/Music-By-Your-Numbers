@@ -34,7 +34,7 @@ function registerSpotifyAuth(app, frontendOrigin) {
       state,
       code_challenge_method: 'S256',
       code_challenge: createHash('sha256').update(verifier).digest('base64url'),
-      scope: 'user-read-private',
+      scope: 'user-read-private playlist-read-private',
     }).toString();
 
     req.session.save((error) => {
@@ -94,6 +94,7 @@ function registerSpotifyAuth(app, frontendOrigin) {
         req.session.regenerate((error) => error ? reject(error) : resolve());
       });
       req.session.userId = result.insertId;
+      req.session.spotifyAccessToken = accessToken;
       await new Promise((resolve, reject) => {
         req.session.save((error) => error ? reject(error) : resolve());
       });

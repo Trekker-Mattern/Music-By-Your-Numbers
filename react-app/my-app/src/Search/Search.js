@@ -1,7 +1,7 @@
 import "./Search.css"
 import { useEffect, useState } from 'react';
 
-export default function Search() {
+export default function Search({ playlist }) {
 
 
   const [songs, setSongs] = useState(null);
@@ -10,6 +10,19 @@ export default function Search() {
   
   const [commentDrafts, setCommentDrafts] = useState({});
   const [savingRatings, setSavingRatings] = useState({});
+
+  useEffect(() => {
+    if (!playlist) return;
+    const controller = new AbortController();
+    setSongs(null);
+    setError('');
+    queryBackend('', playlist.playlist_id, controller.signal).then(([rows, errorMessage]) => {
+      if (controller.signal.aborted) return;
+      setSongs(rows);
+      setError(errorMessage);
+    });
+    return () => controller.abort();
+  }, [playlist]);
 
   async function saveRating(songId, score, comment) {
     setRatingError('');
@@ -31,7 +44,7 @@ export default function Search() {
         throw new Error(result.error || 'Could not save rating.');
       }
 
-      setSongs((previous) => previous.map((song) => (
+      setSongs((previous) => previous?.map((song) => (
         song.song_id === songId
           ? {
               ...song,
@@ -52,6 +65,7 @@ export default function Search() {
 
   return (
     <>
+    {!playlist && <>
     <div id="searchpage">
       <h1>Search Page</h1>
       <p>This is the search page content.</p>
@@ -78,7 +92,7 @@ export default function Search() {
       </thead>
       <tbody>
         <tr>
-          <td><button onClick={() => setSongsFromBackend(setSongs, setError, `${encodeURIComponent(getTextFromInput())}`)}>Search For Name</button></td>
+          <td><button onClick={() => setSongsFromBackend(setSongs, setError, `${getTextFromInput()}`)}>Search For Name</button></td>
           <td></td>
         </tr>
       </tbody>
@@ -86,11 +100,13 @@ export default function Search() {
 
     <br></br>
 
+    </>}
+
     <main>
-      <h1>Songs</h1>
-      {ratingError && <p role="alert">{ratingError}</p>}
+      <h1>{playlist ? playlist.playlist_name : 'Songs'}</h1>
+      {ratingError && <p id="rating-error" role="alert">{ratingError}</p>}
       {error && <p role="alert">Could not load songs. {error}</p>}
-      {!error && songs === null && <p>Search for songs to display them here.</p>}
+      {!error && songs === null && <p>{playlist ? 'Loading playlist songs…' : 'Search for songs to display them here.'}</p>}
       {songs?.length === 0 && <p>No songs found.</p>}
       {songs?.length > 0 && (
         <table className="song-table">
@@ -100,12 +116,18 @@ export default function Search() {
               <th scope="col">Artist</th>
               <th scope="col">Album</th>
               <th scope="col">Year</th>
+              <th scope="col">Rating</th>
+              <th scope="col">Comment</th>
             </tr>
           </thead>
           <tbody>
             {songs.map((song) => (
               <tr key={song.song_id}>
-                <td>{song.song_name}</td>
+                <td>
+                  {song.spotify_track_id
+                    ? <a href={'https://open.spotify.com/track/' + song.spotify_track_id}>{song.song_name}</a>
+                    : song.song_name}
+                </td>
                 <td>{song.artist_name}</td>
                 <td>{song.album_name}</td>
                 <td>{song.year_produced}</td>
@@ -173,12 +195,14 @@ function getTextFromInput() {
 }
 
 
-async function queryBackend(query){
+async function queryBackend(query, playlistId, signal) {
   let songs = null;
   let error = null;
-  let httprequest = `http://localhost:5001/api/songs?name=${encodeURIComponent(query)}`;
+  const url = new URL('http://127.0.0.1:5001/api/songs');
+  if (query) url.searchParams.set('name', query);
+  if (playlistId !== undefined) url.searchParams.set('playlist', playlistId);
   try {
-    const response = await fetch(httprequest, {credentials: 'include' });
+    const response = await fetch(url, { credentials: 'include', signal });
 
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
@@ -186,7 +210,7 @@ async function queryBackend(query){
 
     songs = await response.json();
   } catch (caughtError) {
-    error = caughtError.message;
+    if (!signal?.aborted) error = caughtError.message;
   }
   if (error) {
     console.error('Error fetching songs:', error);
