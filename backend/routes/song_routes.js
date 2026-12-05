@@ -1,4 +1,8 @@
-const { getSongById, getSongsByName } = require('../queries/songs');
+const {
+  addSongRatingToDatabase,
+  getSongById,
+  getSongsByName,
+} = require('../queries/songs');
 
 module.exports = (app) => {
   app.get('/api/songs', async (req, res) => {
@@ -12,6 +16,15 @@ module.exports = (app) => {
     }
 
     console.log(`Searching for songs with name: ${name}`);
-    await getSongsByName(name, res);
+    await getSongsByName(name, req.session?.userId, res);
+  });
+
+  app.put('/api/songs/:songId/rating', async (req, res) => {
+    await addSongRatingToDatabase(
+      req.params.songId,
+      req.body,
+      req.session?.userId,
+      res
+    );
   });
 };
