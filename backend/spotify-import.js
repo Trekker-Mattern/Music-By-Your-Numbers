@@ -1,4 +1,5 @@
 const db = require('../server/db');
+const { frontendOrigin } = require('./config');
 
 const spotifyId = /^[A-Za-z0-9]{22}$/;
 
@@ -23,6 +24,11 @@ async function getSpotify(path, accessToken) {
   return response.json();
 }
 
+/** 
+ * sends get request to spotify api, returns an object with playlist id, name, tracks array, and skipped count
+ * A skipped track is one that is local, missing required fields, or has an invalid spotify id
+ * @returns {Promise<{id: string, name: string, tracks: Array, skipped: number}>}
+ */
 async function loadPlaylist(id, accessToken) {
   const playlist = await getSpotify('playlists/' + id + '?fields=id,name', accessToken);
   const tracks = new Map();
@@ -50,57 +56,41 @@ async function loadPlaylist(id, accessToken) {
   return { id, name: playlist.name, tracks: [...tracks.values()], skipped };
 }
 
+/**
+ * Limits the length of a name to 255 characters.
+ * @param {string} name - The name to limit.
+ * @returns {string} The limited name.
+ */
 function limitName(name) {
   return Array.from(name).slice(0, 255).join('');
 }
 
+/**
+ * Saves an imported Spotify playlist to the database.
+ * @param {*} playlist - The playlist to save.
+ * @param {*} userId - The ID of the user who owns the playlist.
+ * @returns {Promise<number>} A promise that resolves to the ID of the saved playlist.
+ */
 async function savePlaylist(playlist, userId) {
   const connection = await db.getConnection();
   try {
     await connection.beginTransaction();
     // Create playlist entry 
-    const [saved] = await connection.execute(
-      `INSERT INTO playlist (playlist_name, spotify_playlist_id, imported_by)
-       VALUES (?, ?, ?)
-       ON DUPLICATE KEY UPDATE playlist_id = LAST_INSERT_ID(playlist_id), playlist_name = ?`,
-      [limitName(playlist.name), playlist.id, userId, limitName(playlist.name)],
-    );
+    const [created_playlist] = await createPlaylist(connection, playlist, userId);
+    
+    const [tracks] = preparePlaylistForImport(playlist, connection, created_playlist);
 
-    // Replace the membership in the same transaction; song IDs and ratings survive.
-    await connection.execute('DELETE FROM playlist_songs WHERE playlist_id = ?', [saved.insertId]);
-
-    // Lock shared catalog entries in a consistent order during overlapping imports.
-    const tracks = [...playlist.tracks].sort((a, b) => (
-      a.artists[0].name.localeCompare(b.artists[0].name) || a.id.localeCompare(b.id)
-    ));
     for (const track of tracks) {
-      const [artist] = await connection.execute(
-        `INSERT INTO artist (artist_name) VALUES (?)
-         ON DUPLICATE KEY UPDATE artist_id = LAST_INSERT_ID(artist_id)`,
-        [limitName(track.artists[0].name)],
-      );
+      if (!track) continue;
+      const artist = await createArtist(connection, track);
       const year = Number(track.album.release_date?.slice(0, 4));
-      const [album] = await connection.execute(
-        `INSERT INTO album (artist_id, song_count, year_produced, album_name, spotify_album_id)
-         VALUES (?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE album_id = LAST_INSERT_ID(album_id)`,
-        [artist.insertId, track.album.total_tracks || 1, year >= 1901 && year <= 2027 ? year : null,
-          limitName(track.album.name), track.album.id],
-      );
-      const [song] = await connection.execute(
-        `INSERT INTO song (song_name, album_id, artist_id, duration_seconds, spotify_track_id)
-         VALUES (?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE song_id = LAST_INSERT_ID(song_id)`,
-        [limitName(track.name), album.insertId, artist.insertId,
-          track.duration_ms > 0 ? Math.max(1, Math.round(track.duration_ms / 1000)) : null, track.id],
-      );
-      await connection.execute(
-        'INSERT INTO playlist_songs (playlist_id, song_id) VALUES (?, ?)',
-        [saved.insertId, song.insertId],
-      );
+      const [album] = await createAlbum(connection, track, artist.insertId);
+      const [song] = await createSong(connection, track, album.insertId);
+      const [playlist_song] = await createPlaylistSong(connection, created_playlist, song);
+      
     }
     await connection.commit();
-    return saved.insertId;
+    return created_playlist.insertId;
   } catch (error) {
     await connection.rollback();
     throw error;
@@ -109,59 +99,70 @@ async function savePlaylist(playlist, userId) {
   }
 }
 
-function registerSpotifyImport(app, frontendOrigin) {
-  const path = '/api/spotify/playlists/:playlistId';
 
-  app.get('/api/spotify/playlists', async (req, res) => {
-    res.set('Cache-Control', 'no-store');
-    const userId = req.session?.userId;
-    if (!Number.isInteger(userId)) return res.status(401).json({ error: 'Connect Spotify to import playlists.' });
-    const [playlists] = await db.execute(
-      'SELECT playlist_id, playlist_name, spotify_playlist_id FROM playlist WHERE imported_by = ? ORDER BY playlist_name',
-      [userId],
-    );
-    res.json(playlists);
-  });
 
-  async function handlePlaylist(req, res) {
-    res.set('Cache-Control', 'no-store');
-    const { userId, spotifyAccessToken } = req.session ?? {};
-    const id = req.params.playlistId;
-    const importing = req.method === 'POST';
+async function preparePlaylistForImport(playlist, connection, created_playlist){
+  // Replace the membership in the same transaction; song IDs and ratings survive.
+    await connection.execute('DELETE FROM playlist_songs WHERE playlist_id = ?', [created_playlist.insertId]);
 
-    if (!Number.isInteger(userId) || !spotifyAccessToken) {
-      return res.status(401).json({ error: 'Reconnect Spotify to import playlists.' });
-    }
-    if (!spotifyId.test(id)) return res.status(400).json({ error: 'Enter a valid Spotify playlist link.' });
-    if (importing && req.get('origin') !== frontendOrigin) return res.sendStatus(403);
-
-    try {
-      const playlist = await loadPlaylist(id, spotifyAccessToken);
-      if (importing) {
-        if (!playlist.tracks.length) return res.status(400).json({ error: 'This playlist has no importable songs.' });
-        const playlistId = await savePlaylist(playlist, userId);
-        return res.json({ playlist_id: playlistId, playlist_name: playlist.name, imported: playlist.tracks.length });
-      }
-
-      res.json({
-        id,
-        name: playlist.name,
-        skipped: playlist.skipped,
-        tracks: playlist.tracks.map(track => ({
-          id: track.id,
-          name: track.name,
-          artists: track.artists.map(artist => artist.name).join(', '),
-        })),
-      });
-    } catch (error) {
-      if (error.status) return res.status(error.status).json({ error: error.message });
-      console.error('Spotify playlist request failed:', error.code || error.name);
-      res.status(502).json({ error: 'Could not load or save this Spotify playlist.' });
-    }
-  }
-
-  app.get(path + '/preview', handlePlaylist);
-  app.post(path + '/import', handlePlaylist);
+    // Lock shared catalog entries in a consistent order during overlapping imports.
+    const tracks = [...playlist.tracks].sort((a, b) => (
+      a.artists[0].name.localeCompare(b.artists[0].name) || a.id.localeCompare(b.id)
+    ));
+    return [tracks];
 }
 
-module.exports = registerSpotifyImport;
+async function createPlaylist(connection, playlist, userId) {
+  const [saved] = await connection.execute(
+      `INSERT INTO playlist (playlist_name, spotify_playlist_id, imported_by)
+       VALUES (?, ?, ?)
+       ON DUPLICATE KEY UPDATE playlist_id = LAST_INSERT_ID(playlist_id), playlist_name = ?`,
+      [limitName(playlist.name), playlist.id, userId, limitName(playlist.name)],
+    );
+  return saved;
+}
+
+async function createArtist(connection, track) {
+  const [artist] = await connection.execute(
+    `INSERT INTO artist (artist_name) VALUES (?)
+      ON DUPLICATE KEY UPDATE artist_id = LAST_INSERT_ID(artist_id)`,
+    [limitName(track.artists[0].name)],
+  );
+  return artist;
+}
+
+async function createAlbum(connection, track, artistId) {
+  const [album] = await connection.execute(
+    `INSERT INTO album (artist_id, song_count, year_produced, album_name, spotify_album_id)
+      VALUES (?, ?, ?, ?, ?)
+      ON DUPLICATE KEY UPDATE album_id = LAST_INSERT_ID(album_id)`,
+    [artist.insertId, track.album.total_tracks || 1, year >= 1901 && year <= 2027 ? year : null,
+      limitName(track.album.name), track.album.id],
+  );
+  return album;
+}
+
+async function createSong(connection, track, albumId) {
+  await connection.execute(
+    `INSERT INTO song (song_name, album_id, artist_id, duration_seconds, spotify_track_id)
+      VALUES (?, ?, ?, ?, ?)
+      ON DUPLICATE KEY UPDATE song_id = LAST_INSERT_ID(song_id)`,
+    [limitName(track.name), album.insertId, artist.insertId,
+      track.duration_ms > 0 ? Math.max(1, Math.round(track.duration_ms / 1000)) : null, track.id],
+  );
+}
+
+async function createPlaylistSong(connection, playlist, song){
+  if (!playlist.insertId || !song.insertId) { 
+    error = new Error('Missing playlist or song ID for playlist_songs entry.');
+    error.status = 500;
+    throw error;
+  }
+
+  const [playlist_song] = await connection.execute(
+    'INSERT INTO playlist_songs (playlist_id, song_id) VALUES (?, ?)',
+    [playlist.insertId, song.insertId],
+  );
+  return playlist_song;
+}
+module.exports = {frontendOrigin, createPlaylist, createArtist, createAlbum, createSong, createPlaylistSong, loadPlaylist, getSpotify, limitName, savePlaylist};
