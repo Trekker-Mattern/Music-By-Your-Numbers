@@ -17,11 +17,12 @@ export let currentState = states.HOME;
 
 function App() {
 
-  const [currentState, setCurrentState] = useState(states.HOME);
+  const [currentState, setCurrentState] = useState(
+    window.location.hash === '#profile' ? states.PROFILE : states.HOME
+  );
 
 
 
-  
 
     // Determine which page to display
     function renderPage() {
@@ -41,6 +42,9 @@ function App() {
                 return <Home />;
         }
     }
+  
+  
+
   
   return (
     <>
