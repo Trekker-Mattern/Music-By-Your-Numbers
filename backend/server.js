@@ -31,7 +31,6 @@ app.get('/test', (req, res) => {
   res.send('Server is working!');
 });
 
-const port = 5001;
 
 app.get('/api/songs', async (req, res) => {
     res.set('Cache-Control', 'no-store');

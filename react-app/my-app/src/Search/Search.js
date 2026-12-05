@@ -1,8 +1,17 @@
 import "./Search.css"
 import { useEffect, useState } from 'react';
-  
 
-async function saveRating(songId, score, comment) {
+export default function Search() {
+
+
+  const [songs, setSongs] = useState(null);
+  const [error, setError] = useState('');
+  const [ratingError, setRatingError] = useState('');
+  
+  const [commentDrafts, setCommentDrafts] = useState({});
+  const [savingRatings, setSavingRatings] = useState({});
+
+  async function saveRating(songId, score, comment) {
     setRatingError('');
     setSavingRatings((previous) => ({ ...previous, [songId]: true }));
 
@@ -40,18 +49,6 @@ async function saveRating(songId, score, comment) {
       setSavingRatings((previous) => ({ ...previous, [songId]: false }));
     }
   }
-
-
-export default function Search() {
-
-
-  const [songs, setSongs] = useState(null);
-  const [error, setError] = useState('');
-  const [ratingError, setRatingError] = useState('');
-  
-  const [commentDrafts, setCommentDrafts] = useState({});
-  const [savingRatings, setSavingRatings] = useState({});
-
 
   return (
     <>
