@@ -4,7 +4,7 @@ import Home from './Home/Home';
 import Search from './Search/Search';
 import Import from './Import/Import';
 import Profile from './Profile/Profile';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 export const states = {
     HOME: 'HOME',
@@ -20,6 +20,7 @@ function App() {
   const [currentState, setCurrentState] = useState(
     window.location.hash === '#profile' ? states.PROFILE : states.HOME
   );
+  const [playlist, setPlaylist] = useState(null);
 
 
 
@@ -34,7 +35,12 @@ function App() {
             case states.SEARCH:
                 return <Search />;
             case states.IMPORT:
-                return <Import />;
+                return (
+                    <>
+                        <Import onSelectPlaylist={setPlaylist} />
+                        {playlist && <Search playlist={playlist} />}
+                    </>
+                );
             case states.PROFILE:
                 return <Profile />;
 

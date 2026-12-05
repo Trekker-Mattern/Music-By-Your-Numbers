@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const db = require('../server/db');
 const registerSpotifyAuth = require('./spotify-auth');
+const registerSpotifyImport = require('./spotify-import');
 
 const app = express();
 const frontendOrigin = new URL(process.env.FRONTEND_ORIGIN || 'http://127.0.0.1:3000').origin;
@@ -13,6 +14,7 @@ app.use(cors({
 }));
 registerSpotifyAuth(app, frontendOrigin);
 app.use(express.json());
+registerSpotifyImport(app, frontendOrigin);
 
 
 require('./routes/api_me')(app);

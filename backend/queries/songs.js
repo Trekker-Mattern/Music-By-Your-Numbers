@@ -1,55 +1,39 @@
 
 const db = require('../../server/db');
 
-async function getSongsByName(name, userId, res) {
+async function getSongsByName(name, userId, res, playlistId = null) {
   res.set('Cache-Control', 'no-store');
-  if (!name) {
-    try {
-      const [songs] = await db.query(`
-        SELECT song.song_id, song.song_name, artist.artist_name,
-               album.album_name, album.year_produced, rating.val AS my_rating,
-               rating.rating_comment AS my_rating_comment
-        FROM song
-        INNER JOIN album ON song.album_id = album.album_id
-        INNER JOIN artist ON album.artist_id = artist.artist_id
-        LEFT JOIN rating ON rating.song_id = song.song_id
-          AND rating.posted_user = ?
-        ORDER BY album.album_name, song.song_name
-      `, [userId ?? null]);
-      res.json(songs);
-      return;
-    } catch (error) {
-      console.error(error);
-      return res.status(500).json({ error: 'Could not load songs' });
-    }
-  }
 
   try {
     const [songs] = await db.query(`
       SELECT song.song_id, song.song_name, artist.artist_name,
              album.album_name, album.year_produced, rating.val AS my_rating,
-             rating.rating_comment AS my_rating_comment
+             rating.rating_comment AS my_rating_comment, song.spotify_track_id
       FROM song
       INNER JOIN album ON song.album_id = album.album_id
       INNER JOIN artist ON album.artist_id = artist.artist_id
       LEFT JOIN rating ON rating.song_id = song.song_id
         AND rating.posted_user = ?
-      WHERE song.song_name LIKE ?
-      ORDER BY song.song_name, song.song_id
-    `, [userId ?? null, `%${name}%`]);
+      WHERE (? IS NULL OR song.song_name LIKE ?)
+        AND (? IS NULL OR EXISTS (
+          SELECT 1 FROM playlist_songs
+          INNER JOIN playlist ON playlist.playlist_id = playlist_songs.playlist_id
+          WHERE playlist_songs.song_id = song.song_id
+            AND playlist.playlist_id = ? AND playlist.imported_by = ?
+        ))
+      ORDER BY ${name ? 'song.song_name, song.song_id' : 'album.album_name, song.song_name'}
+    `, [userId ?? null, name || null, name ? `%${name}%` : null,
+      playlistId, playlistId, userId ?? null]);
     res.json(songs);
-    return;
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'Could not load songs' });
-    return;
   }
-
 }
 
 async function getSongById(id, res) {
   id = parseInt(id);
-  if (isNaN(id) || id <= 0 || !Number.isInteger(id)) {
+  if (id < 0 || !Number.isSafeInteger(id)) {
     res.status(400).json({ error: 'Invalid song ID' });
     return;
   }
@@ -84,7 +68,7 @@ async function addSongRatingToDatabase(songIdValue, body, userId, res) {
   const comment = body?.comment;
   const hasComment = comment !== undefined;
 
-  if (!Number.isSafeInteger(songId) || songId <= 0) {
+  if (!Number.isSafeInteger(songId) || songId < 0) {
     return res.status(400).json({ error: 'Invalid song ID.' });
   }
 
