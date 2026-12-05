@@ -5,6 +5,8 @@ const registerSpotifyAuth = require('./spotify-auth');
 
 const app = express();
 const frontendOrigin = new URL(process.env.FRONTEND_ORIGIN || 'http://127.0.0.1:3000').origin;
+const port = 5001;
+
 app.use(cors({
     origin: [frontendOrigin, 'http://localhost:3000'],
     credentials: true,
@@ -21,13 +23,14 @@ app.get('/api/me', async (req, res) => {
     );
     if (!users.length) return res.sendStatus(401);
     res.json(users[0]);
-});
+});require('./routes/song_routes')(app);
+require('./routes/album_routes')(app);
 
+// Test route to check if the server is working
 app.get('/test', (req, res) => {
-    res.send('Server is working!');
+  res.send('Server is working!');
 });
 
-const port = 5001;
 
 app.get('/api/songs', async (req, res) => {
     res.set('Cache-Control', 'no-store');
@@ -96,7 +99,9 @@ app.put('/api/songs/:songId/rating', async (req, res) => {
 });
 
 app.listen(port, (error) => {
-    if (error) throw error;
-    console.log(`Server running at http://localhost:${port}/test`);
+  if (error) throw error;
+  console.log(`Server running at http://localhost:${port}/test`);
 });
 
+
+module.exports = { app };
