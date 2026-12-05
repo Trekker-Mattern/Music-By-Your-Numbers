@@ -41,8 +41,6 @@ function App() {
                         {playlist && <Search playlist={playlist} />}
                     </>
                 );
-            case states.PROFILE:
-                return <Profile />;
 
             default:
                 return <Home />;
