@@ -15,8 +15,16 @@ export default function Search() {
     <div id="searchpage">
       <h1>Search Page</h1>
       <p>This is the search page content.</p>
+      <input type="checkbox" id="song_checkbox"></input><label for="song_checkbox">Song</label>
+      <input type="checkbox" id="artist_checkbox"></input> <label for="artist_checkbox">Artist</label>
+      <input type="checkbox" id="album_checkbox"></input> <label for="album_checkbox">Album</label>
+      <input type="checkbox" id="avg_rating_checkbox"></input> <label for="avg_rating_checkbox">Avg Rating</label>
       <hr></hr>
-      <input type="text" placeholder="Enter your search query here..."></input>
+      <input type="text" placeholder="Song Name"></input>
+      <input type="text" placeholder="Artist Name"></input>
+      <input type="text" placeholder="Album Name"></input>
+      <input type="text" placeholder="Album Year"></input>
+      <input type="text" placeholder="Avg Rating"></input>
       <button onClick={() => setSongsFromBackend(setSongs, setError, getTextFromInput())}>Search</button>
     </div>
 
