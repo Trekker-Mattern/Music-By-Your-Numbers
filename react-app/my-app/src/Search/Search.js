@@ -28,7 +28,7 @@ export default function Search() {
       </thead>
       <tbody>
         <tr>
-          <td><button onClick={() => setSongsFromBackend(setSongs, setError, `songs/name/${encodeURIComponent(getTextFromInput())}`)}>Search For Name</button></td>
+          <td><button onClick={() => setSongsFromBackend(setSongs, setError, `${encodeURIComponent(getTextFromInput())}`)}>Search For Name</button></td>
           <td></td>
         </tr>
       </tbody>
@@ -70,9 +70,6 @@ export default function Search() {
 }
 
 async function setSongsFromBackend(setSongs, setError, query='') {
-  if (query === '') {
-    query = "songs";
-  }
   const [songResults, errorMessage] = await queryBackend(query);
   setSongs(songResults);
   setError(errorMessage);
@@ -90,7 +87,7 @@ function getTextFromInput() {
 async function queryBackend(query){
   let songs = null;
   let error = null;
-  let httprequest = `http://localhost:5001/api/${query}`;
+  let httprequest = `http://localhost:5001/api/songs?name=${encodeURIComponent(query)}`;
   try {
     const response = await fetch(httprequest);
 
