@@ -19,9 +19,6 @@ function NavBar({changeState}) {
           <td>
             <p onClick={() => changeState(states.IMPORT)}>Import</p>
           </td>
-          <td>
-            <p onClick={() => changeState(states.PROFILE)}>Profile</p>
-          </td>
         </tr>
       </tbody>
       </table>

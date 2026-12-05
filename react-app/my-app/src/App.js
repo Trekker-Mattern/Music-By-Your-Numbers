@@ -10,7 +10,6 @@ export const states = {
     HOME: 'HOME',
     SEARCH: 'SEARCH',
     IMPORT: 'IMPORT',
-    PROFILE: 'PROFILE',
   };
 export let currentState = states.HOME;
 
