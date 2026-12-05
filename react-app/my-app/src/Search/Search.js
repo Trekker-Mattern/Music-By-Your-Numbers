@@ -25,9 +25,11 @@ export default function Search() {
       <input type="text" placeholder="Album Name"></input>
       <input type="text" placeholder="Album Year"></input>
       <input type="text" placeholder="Avg Rating"></input>
+      <br></br>
       <button onClick={() => setSongsFromBackend(setSongs, setError, getTextFromInput())}>Search</button>
     </div>
 
+    <br></br>
     <table className="query-table">
       <thead>
         <tr>
