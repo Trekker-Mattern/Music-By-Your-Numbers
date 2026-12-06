@@ -83,10 +83,10 @@ export default function Search({ playlist }) {
       <input type="text" id="year_input" placeholder="Album Year"></input>
       <input type="text" id="avg_rating_input" placeholder="Avg Rating"></input>
       <br></br>
-      <button onClick={() => {
+      {/* <button onClick={() => {
         setSearchFields(null);
         setSongsFromBackend(setSongs, setError, getTextFromInput());
-      }}>Search</button>
+      }}>Search</button> */}
       <button onClick={() => testNewSearch(setSongs, setError, setSearchFields)}>Search New</button>
     </div>
 
@@ -119,7 +119,9 @@ export default function Search({ playlist }) {
       {!error && songs === null && <p>{playlist ? 'Loading playlist songs…' : 'Search for songs to display them here.'}</p>}
       {songs?.length === 0 && <p>No songs found.</p>}
       {songs?.length > 0 && (
-        searchFields ? (
+        searchFields?.length === 0 ? (
+          <p>{songs.length} matching rows; select a field to display columns.</p>
+        ) : searchFields ? (
           <table className="song-table">
             <thead>
               <tr>
@@ -129,7 +131,11 @@ export default function Search({ playlist }) {
             <tbody>
               {songs.map((song) => (
                 <tr key={song._row_id}>
-                  {searchFields.map((field) => <td key={field.key}>{song[field.key] ?? ''}</td>)}
+                  {searchFields.map((field) => (
+                    <td key={field.key}>
+                      {song[field.key] ?? (field.key === 'average_rating' ? 'No ratings' : '')}
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>
@@ -236,31 +242,24 @@ async function testNewSearch(setSongs, setError, setSearchFields) {
     { selected: checkboxes.avgRating, key: 'average_rating', label: 'Avg Rating' },
   ].filter((field) => field.selected);
 
-  if (fields.length === 0) {
-    setSongs(null);
-    setSearchFields(null);
-    setError('Select at least one field to display.');
-    return;
-  }
-
   try {
     const response = await fetch('http://127.0.0.1:5001/api/songs/search', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        req_song: checkboxes.song && Boolean(song),
+        req_song: Boolean(song),
         show_song: checkboxes.song,
         song,
-        req_artist: checkboxes.artist && Boolean(artist),
+        req_artist: Boolean(artist),
         show_artist: checkboxes.artist,
         artist,
-        req_album: checkboxes.album && Boolean(album),
+        req_album: Boolean(album),
         show_album: checkboxes.album,
         album,
-        req_year: checkboxes.year && Boolean(year),
+        req_year: Boolean(year),
         show_year: checkboxes.year,
         year,
-        req_avg_rating: checkboxes.avgRating && Boolean(avgRating),
+        req_avg_rating: Boolean(avgRating),
         show_avg_rating: checkboxes.avgRating,
         avg_rating: avgRating,
       }),
