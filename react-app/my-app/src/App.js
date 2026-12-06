@@ -10,7 +10,6 @@ export const states = {
     HOME: 'HOME',
     SEARCH: 'SEARCH',
     IMPORT: 'IMPORT',
-    PROFILE: 'PROFILE',
   };
 export let currentState = states.HOME;
 
@@ -41,8 +40,6 @@ function App() {
                         {playlist && <Search playlist={playlist} />}
                     </>
                 );
-            case states.PROFILE:
-                return <Profile />;
 
             default:
                 return <Home />;
