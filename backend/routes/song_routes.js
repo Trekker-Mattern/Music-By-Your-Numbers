@@ -40,7 +40,8 @@ module.exports = (app) => {
         getSearchCriteria(req.body, 'artist'),
         getSearchCriteria(req.body, 'album'),
         getSearchCriteria(req.body, 'year'),
-        getSearchCriteria(req.body, 'avg_rating')
+        getSearchCriteria(req.body, 'avg_rating'),
+        req.session?.userId
       );
       res.json(results);
     } catch (error) {

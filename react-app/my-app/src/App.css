@@ -34,3 +34,64 @@ button {
 button:hover {
   background-color: #0d2c21;
 }
+
+.table-panel {
+  box-sizing: border-box;
+  width: min(800px, calc(100% - 2rem));
+  margin: 2rem auto;
+  padding: 1.25rem;
+  background: #f6f8f4;
+  color: #17221a;
+  border: 1px solid #dce5d9;
+  border-radius: 14px;
+  text-align: left;
+}
+
+.table-panel h2 {
+  margin: 0 0 1rem;
+  color: #174533;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.table-panel table {
+  width: 100%;
+  border-collapse: separate;
+}
+
+.table-panel th,
+.table-panel td {
+  padding: 2rem;
+  border-bottom: 1px solid #dce5d9;
+  vertical-align: middle;
+}
+
+.table-panel th {
+  background: #e7efe4;
+  color: #234838;
+  text-align: left;
+}
+
+.table-panel td:first-child {
+  font-weight: 600;
+}
+
+.table-panel td:last-child {
+  overflow-wrap: anywhere;
+}
+
+.table-panel .rating-badge {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: #dceecf;
+  color: #254320;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.table-panel.table-panel-wide {
+  width: min(1100px, calc(100% - 2rem));
+}

@@ -3,21 +3,42 @@
     width: 100%;
 }
 
-.song-table {
-    margin: 0 auto;
-    width: 75%;
-    border-collapse: collapse;
-    border: 1px solid #081c15;
-}
-.song-table th, .song-table td {
-    border: 1px solid #081c15;
-    padding: 8px;
-    text-align: left;
+.table-panel .search-name-cell {
+    text-align: center;
 }
 
-.query-table {
-    margin: 0 auto;
-    width: 75%;
-    border-collapse: collapse;
-    border: 1px solid #081c15;
+.search-fields {
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    width: min(1100px, calc(100% - 2rem));
+    margin: 1rem auto;
+    padding: 1rem;
+    background: #f6f8f4;
+    border: 1px solid #dce5d9;
+    border-radius: 14px;
+}
+
+.search-fields input[type="text"] {
+    box-sizing: border-box;
+    flex: 1 1 155px;
+    width: 100%;
+    min-width: 0;
+    max-width: 280px;
+    padding: 0.7rem 0.8rem;
+    background: #fff;
+    color: #17221a;
+    border: 1px solid #a9bdaa;
+    border-radius: 8px;
+}
+
+.search-fields input::placeholder {
+    color: #516459;
+}
+
+.search-fields input:focus-visible {
+    outline: 2px solid #174533;
+    outline-offset: 2px;
 }

@@ -29,7 +29,7 @@ export default function RatedSongs() {
   }, []);
 
   return (
-    <section className="rated-songs">
+    <section className="table-panel">
       <h2>My rated songs</h2>
 
       {error && <p role="alert">{error}</p>}
@@ -37,7 +37,7 @@ export default function RatedSongs() {
       {ratings?.length === 0 && <p>You haven’t rated any songs yet.</p>}
 
       {ratings?.length > 0 && (
-        <div className="rated-songs-table">
+        <div className="table-scroll">
         <table>
           <thead>
             <tr>
