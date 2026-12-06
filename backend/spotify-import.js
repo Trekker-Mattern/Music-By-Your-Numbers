@@ -84,9 +84,9 @@ async function savePlaylist(playlist, userId) {
       if (!track) continue;
       const artist = await createArtist(connection, track);
       const year = Number(track.album.release_date?.slice(0, 4));
-      const [album] = await createAlbum(connection, track, artist.insertId);
-      const [song] = await createSong(connection, track, album.insertId, artist.insertId);
-      const [playlist_song] = await createPlaylistSong(connection, created_playlist, song);
+      const album = await createAlbum(connection, track, artist.insertId);
+      const song = await createSong(connection, track, album.insertId, artist.insertId);
+      await createPlaylistSong(connection, created_playlist, song);
       
     }
     await connection.commit();
@@ -144,18 +144,19 @@ async function createAlbum(connection, track, artistId) {
 }
 
 async function createSong(connection, track, albumId, artistId) {
-  await connection.execute(
+  const [song] = await connection.execute(
     `INSERT INTO song (song_name, album_id, artist_id, duration_seconds, spotify_track_id)
       VALUES (?, ?, ?, ?, ?)
       ON DUPLICATE KEY UPDATE song_id = LAST_INSERT_ID(song_id)`,
     [limitName(track.name), albumId, artistId,
       track.duration_ms > 0 ? Math.max(1, Math.round(track.duration_ms / 1000)) : null, track.id],
   );
+  return song;
 }
 
 async function createPlaylistSong(connection, playlist, song){
   if (!playlist.insertId || !song.insertId) { 
-    error = new Error('Missing playlist or song ID for playlist_songs entry.');
+    const error = new Error('Missing playlist or song ID for playlist_songs entry.');
     error.status = 500;
     throw error;
   }

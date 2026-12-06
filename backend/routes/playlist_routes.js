@@ -61,9 +61,13 @@ async function handlePlaylist(req, res) {
       })),
     });
   } catch (error) {
-    if (error.status) return res.status(error.status).json({ error: error.message });
-    console.error('Spotify playlist request failed:', error.code || error.name);
-    res.status(502).json({ error: 'Could not load or save this Spotify playlist.' });
+      console.error('Spotify playlist request failed:', error);
+
+      if (error.status) {
+        return res.status(error.status).json({ error: error.message });
+      }
+
+      res.status(502).json({ error: 'Could not load or save this Spotify playlist.' });
   }
 }
 
