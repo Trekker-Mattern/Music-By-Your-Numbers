@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 // Use the same hostname in the browser so the session cookie reaches Express.
 const apiOrigin = 'http://127.0.0.1:5001';
 
-export default function Profile() {
+export default function Profile({ children }) {
   // user holds the profile returned by Express. After loading finishes,
   // null means there is no signed-in profile to display.
   const [user, setUser] = useState(null);
@@ -60,7 +60,7 @@ export default function Profile() {
 
   return (
     <section>
-      <h1>Profile Sign-In:    
+      <h2>Profile Sign-In</h2>   
       {/* Edit this section to change how loading, signed-in, and signed-out states look. */}
       {error && <p role="alert">{error}</p>}
       {loading && <p>Loading profile…</p>}
@@ -68,12 +68,13 @@ export default function Profile() {
         <>
           <p>Signed in as {user.name}</p>
           <button type="button" onClick={signOut}>Sign out</button>
+          {children}
         </>
       ) : (
         // A link lets the browser follow Express's redirect to Spotify.
         <a href={apiOrigin + '/auth/spotify/login'}>Connect Spotify</a>
       ))}
-      </h1>
+  
     </section>
   );
 }
