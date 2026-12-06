@@ -1,20 +1,20 @@
 const express = require('express');
 const cors = require('cors');
 const db = require('../server/db');
+const { frontendOrigin } = require('./config');
 const registerSpotifyAuth = require('./spotify-auth');
-const registerSpotifyImport = require('./spotify-import');
+const registerSpotifyImport = require('./routes/playlist_routes');
 
 const app = express();
-const frontendOrigin = new URL(process.env.FRONTEND_ORIGIN || 'http://127.0.0.1:3000').origin;
 const port = 5001;
 
 app.use(cors({
     origin: [frontendOrigin, 'http://localhost:3000'],
     credentials: true,
 }));
-registerSpotifyAuth(app, frontendOrigin);
+registerSpotifyAuth(app);
 app.use(express.json());
-registerSpotifyImport(app, frontendOrigin);
+registerSpotifyImport(app);
 
 
 require('./routes/api_me')(app);

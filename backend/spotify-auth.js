@@ -1,8 +1,9 @@
 const { createHash, randomBytes } = require('node:crypto');
 const session = require('express-session');
 const db = require('../server/db');
+const { frontendOrigin } = require('./config');
 
-function registerSpotifyAuth(app, frontendOrigin) {
+function registerSpotifyAuth(app) {
   const {
     SPOTIFY_CLIENT_ID: clientId,
     SPOTIFY_REDIRECT_URI: redirectUri,
@@ -71,6 +72,7 @@ function registerSpotifyAuth(app, frontendOrigin) {
         }),
         signal: AbortSignal.timeout(10000),
       });
+
       if (!tokenResponse.ok) throw new Error('Spotify token HTTP ' + tokenResponse.status);
       const { access_token: accessToken } = await tokenResponse.json();
       if (!accessToken) throw new Error('Missing Spotify access token');
@@ -83,17 +85,12 @@ function registerSpotifyAuth(app, frontendOrigin) {
       const profile = await profileResponse.json();
       if (!profile.account_id) throw new Error('Missing Spotify account ID');
 
-      const [result] = await db.execute(
-        `INSERT INTO user (name, number_of_ratings, spotify_account_id)
-         VALUES (?, 0, ?)
-         ON DUPLICATE KEY UPDATE uid = LAST_INSERT_ID(uid)`,
-        [Array.from(profile.display_name || 'Spotify user').slice(0, 20).join(''), profile.account_id],
-      );
+      const user = await createUser(profile.display_name || 'Spotify user', profile.account_id);
 
       await new Promise((resolve, reject) => {
         req.session.regenerate((error) => error ? reject(error) : resolve());
       });
-      req.session.userId = result.insertId;
+      req.session.userId = user.insertId;
       req.session.spotifyAccessToken = accessToken;
       await new Promise((resolve, reject) => {
         req.session.save((error) => error ? reject(error) : resolve());
@@ -116,4 +113,13 @@ function registerSpotifyAuth(app, frontendOrigin) {
   });
 }
 
+async function createUser(name, spotifyAccountId) {
+  const [result] = await db.execute(
+    `INSERT INTO user (name, number_of_ratings, spotify_account_id)
+      VALUES (?, 0, ?)
+      ON DUPLICATE KEY UPDATE uid = LAST_INSERT_ID(uid)`,
+    [Array.from(name).slice(0, 20).join(''), spotifyAccountId],
+  );
+  return result;
+}
 module.exports = registerSpotifyAuth;
