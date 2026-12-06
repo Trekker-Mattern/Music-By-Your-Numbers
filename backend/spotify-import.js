@@ -76,16 +76,16 @@ async function savePlaylist(playlist, userId) {
   try {
     await connection.beginTransaction();
     // Create playlist entry 
-    const [created_playlist] = await createPlaylist(connection, playlist, userId);
+    const created_playlist = await createPlaylist(connection, playlist, userId);
     
-    const [tracks] = preparePlaylistForImport(playlist, connection, created_playlist);
+    const [tracks] = await preparePlaylistForImport(playlist, connection, created_playlist);
 
     for (const track of tracks) {
       if (!track) continue;
       const artist = await createArtist(connection, track);
       const year = Number(track.album.release_date?.slice(0, 4));
       const [album] = await createAlbum(connection, track, artist.insertId);
-      const [song] = await createSong(connection, track, album.insertId);
+      const [song] = await createSong(connection, track, album.insertId, artist.insertId);
       const [playlist_song] = await createPlaylistSong(connection, created_playlist, song);
       
     }
@@ -132,22 +132,23 @@ async function createArtist(connection, track) {
 }
 
 async function createAlbum(connection, track, artistId) {
+  const year = Number(track.album.release_date?.slice(0, 4));
   const [album] = await connection.execute(
     `INSERT INTO album (artist_id, song_count, year_produced, album_name, spotify_album_id)
       VALUES (?, ?, ?, ?, ?)
       ON DUPLICATE KEY UPDATE album_id = LAST_INSERT_ID(album_id)`,
-    [artist.insertId, track.album.total_tracks || 1, year >= 1901 && year <= 2027 ? year : null,
+    [artistId, track.album.total_tracks || 1, year >= 1901 && year <= 2027 ? year : null,
       limitName(track.album.name), track.album.id],
   );
   return album;
 }
 
-async function createSong(connection, track, albumId) {
+async function createSong(connection, track, albumId, artistId) {
   await connection.execute(
     `INSERT INTO song (song_name, album_id, artist_id, duration_seconds, spotify_track_id)
       VALUES (?, ?, ?, ?, ?)
       ON DUPLICATE KEY UPDATE song_id = LAST_INSERT_ID(song_id)`,
-    [limitName(track.name), album.insertId, artist.insertId,
+    [limitName(track.name), albumId, artistId,
       track.duration_ms > 0 ? Math.max(1, Math.round(track.duration_ms / 1000)) : null, track.id],
   );
 }

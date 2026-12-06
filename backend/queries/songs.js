@@ -38,9 +38,6 @@ async function getSongById(id, res) {
     return;
   }
 
-
-
-
   try {
     const [songs] = await db.query(`
       SELECT song.song_name, artist.artist_name,
