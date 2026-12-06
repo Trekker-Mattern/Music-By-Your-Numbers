@@ -3,6 +3,7 @@ const {
   getSongById,
   getSongsByName,
 } = require('../queries/songs');
+const { search } = require('../queries/search');
 
 module.exports = (app) => {
   app.get('/api/songs', async (req, res) => {
@@ -31,4 +32,29 @@ module.exports = (app) => {
       res
     );
   });
+
+  app.post('/api/songs/search', async (req, res) => {
+    try {
+      const results = await search(
+        getSearchCriteria(req.body, 'song'),
+        getSearchCriteria(req.body, 'artist'),
+        getSearchCriteria(req.body, 'album'),
+        getSearchCriteria(req.body, 'year'),
+        getSearchCriteria(req.body, 'avg_rating')
+      );
+      res.json(results);
+    } catch (error) {
+      console.error('Error searching songs:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
 };
+
+function getSearchCriteria(body, field) {
+  return {
+    search: body?.[`req_${field}`] === true,
+    value: body?.[field] ?? null,
+    show: body?.[`show_${field}`] === true,
+  };
+}
+

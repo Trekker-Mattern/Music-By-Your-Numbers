@@ -7,6 +7,7 @@ export default function Search({ playlist }) {
   const [songs, setSongs] = useState(null);
   const [error, setError] = useState('');
   const [ratingError, setRatingError] = useState('');
+  const [searchFields, setSearchFields] = useState(null);
   
   const [commentDrafts, setCommentDrafts] = useState({});
   const [savingRatings, setSavingRatings] = useState({});
@@ -16,6 +17,7 @@ export default function Search({ playlist }) {
     const controller = new AbortController();
     setSongs(null);
     setError('');
+    setSearchFields(null);
     queryBackend('', playlist.playlist_id, controller.signal).then(([rows, errorMessage]) => {
       if (controller.signal.aborted) return;
       setSongs(rows);
@@ -72,15 +74,20 @@ export default function Search({ playlist }) {
       <input type="checkbox" id="song_checkbox"></input><label for="song_checkbox">Song</label>
       <input type="checkbox" id="artist_checkbox"></input> <label for="artist_checkbox">Artist</label>
       <input type="checkbox" id="album_checkbox"></input> <label for="album_checkbox">Album</label>
+      <input type="checkbox" id="year_checkbox"></input> <label for="year_checkbox">Year</label>
       <input type="checkbox" id="avg_rating_checkbox"></input> <label for="avg_rating_checkbox">Avg Rating</label>
       <hr></hr>
-      <input type="text" placeholder="Song Name"></input>
-      <input type="text" placeholder="Artist Name"></input>
-      <input type="text" placeholder="Album Name"></input>
-      <input type="text" placeholder="Album Year"></input>
-      <input type="text" placeholder="Avg Rating"></input>
+      <input type="text" id="song_input" placeholder="Song Name"></input>
+      <input type="text" id="artist_input" placeholder="Artist Name"></input>
+      <input type="text" id="album_input" placeholder="Album Name"></input>
+      <input type="text" id="year_input" placeholder="Album Year"></input>
+      <input type="text" id="avg_rating_input" placeholder="Avg Rating"></input>
       <br></br>
-      <button onClick={() => setSongsFromBackend(setSongs, setError, getTextFromInput())}>Search</button>
+      <button onClick={() => {
+        setSearchFields(null);
+        setSongsFromBackend(setSongs, setError, getTextFromInput());
+      }}>Search</button>
+      <button onClick={() => testNewSearch(setSongs, setError, setSearchFields)}>Search New</button>
     </div>
 
     <br></br>
@@ -92,7 +99,10 @@ export default function Search({ playlist }) {
       </thead>
       <tbody>
         <tr>
-          <td><button onClick={() => setSongsFromBackend(setSongs, setError, `${getTextFromInput()}`)}>Search For Name</button></td>
+          <td><button onClick={() => {
+            setSearchFields(null);
+            setSongsFromBackend(setSongs, setError, `${getTextFromInput('song_input')}`);
+          }}>Search For Name</button></td>
           <td></td>
         </tr>
       </tbody>
@@ -109,6 +119,22 @@ export default function Search({ playlist }) {
       {!error && songs === null && <p>{playlist ? 'Loading playlist songs…' : 'Search for songs to display them here.'}</p>}
       {songs?.length === 0 && <p>No songs found.</p>}
       {songs?.length > 0 && (
+        searchFields ? (
+          <table className="song-table">
+            <thead>
+              <tr>
+                {searchFields.map((field) => <th key={field.key} scope="col">{field.label}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {songs.map((song) => (
+                <tr key={song._row_id}>
+                  {searchFields.map((field) => <td key={field.key}>{song[field.key] ?? ''}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
         <table className="song-table">
           <thead>
             <tr>
@@ -173,6 +199,7 @@ export default function Search({ playlist }) {
             ))}
           </tbody>
         </table>
+        )
       )}
     </main>
 
@@ -186,12 +213,67 @@ async function setSongsFromBackend(setSongs, setError, query='') {
   setError(errorMessage);
 }
 
-function getTextFromInput() {
-  const inputElement = document.querySelector('input[type="text"]');
+function getTextFromInput(inputId) {
+  const inputElement = document.querySelector(`input[id="${inputId}"]`);
   if (inputElement) {
     return inputElement.value;
   }
   return '';
+}
+
+async function testNewSearch(setSongs, setError, setSearchFields) {
+  const checkboxes = getValuesFromCheckboxes();
+  const song = getTextFromInput('song_input');
+  const artist = getTextFromInput('artist_input');
+  const album = getTextFromInput('album_input');
+  const year = getTextFromInput('year_input');
+  const avgRating = getTextFromInput('avg_rating_input');
+  const fields = [
+    { selected: checkboxes.song, key: 'song_name', label: 'Song' },
+    { selected: checkboxes.artist, key: 'artist_name', label: 'Artist' },
+    { selected: checkboxes.album, key: 'album_name', label: 'Album' },
+    { selected: checkboxes.year, key: 'year_produced', label: 'Year' },
+    { selected: checkboxes.avgRating, key: 'average_rating', label: 'Avg Rating' },
+  ].filter((field) => field.selected);
+
+  if (fields.length === 0) {
+    setSongs(null);
+    setSearchFields(null);
+    setError('Select at least one field to display.');
+    return;
+  }
+
+  try {
+    const response = await fetch('http://127.0.0.1:5001/api/songs/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        req_song: checkboxes.song && Boolean(song),
+        show_song: checkboxes.song,
+        song,
+        req_artist: checkboxes.artist && Boolean(artist),
+        show_artist: checkboxes.artist,
+        artist,
+        req_album: checkboxes.album && Boolean(album),
+        show_album: checkboxes.album,
+        album,
+        req_year: checkboxes.year && Boolean(year),
+        show_year: checkboxes.year,
+        year,
+        req_avg_rating: checkboxes.avgRating && Boolean(avgRating),
+        show_avg_rating: checkboxes.avgRating,
+        avg_rating: avgRating,
+      }),
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    setSongs(await response.json());
+    setSearchFields(fields);
+    setError('');
+  } catch (caughtError) {
+    setSongs(null);
+    setSearchFields(null);
+    setError(caughtError instanceof Error ? caughtError.message : String(caughtError));
+  }
 }
 
 
@@ -217,4 +299,19 @@ async function queryBackend(query, playlistId, signal) {
     songs = null;
   }
   return [songs, error];
+}
+
+function getValuesFromCheckboxes() {
+  const songCheckbox = document.getElementById('song_checkbox');
+  const artistCheckbox = document.getElementById('artist_checkbox');
+  const albumCheckbox = document.getElementById('album_checkbox');
+  const yearCheckbox = document.getElementById('year_checkbox');
+  const avgRatingCheckbox = document.getElementById('avg_rating_checkbox');
+  return {
+    song: songCheckbox ? songCheckbox.checked : false,
+    artist: artistCheckbox ? artistCheckbox.checked : false,
+    album: albumCheckbox ? albumCheckbox.checked : false,
+    year: yearCheckbox ? yearCheckbox.checked : false,
+    avgRating: avgRatingCheckbox ? avgRatingCheckbox.checked : false
+  };
 }
