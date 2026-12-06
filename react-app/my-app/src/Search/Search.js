@@ -47,7 +47,7 @@ export default function Search({ playlist }) {
       }
 
       setSongs((previous) => previous?.map((song) => (
-        song.song_id === songId
+        (song.song_id ?? song._row_id) === songId
           ? {
               ...song,
               my_rating: result.score,
@@ -65,6 +65,36 @@ export default function Search({ playlist }) {
     }
   }
 
+  function renderCommentCell(song) {
+    const songId = song.song_id ?? song._row_id;
+    const songLabel = song.song_name ?? 'song ' + songId;
+    const draft = commentDrafts[songId];
+    const disabled = song.my_rating == null || savingRatings[songId];
+
+    return (
+      <td>
+        <textarea
+          aria-label={'Rating comment for ' + songLabel}
+          rows={2}
+          maxLength={100}
+          value={draft ?? song.my_rating_comment ?? ''}
+          disabled={disabled}
+          onChange={(event) => {
+            const comment = event.target.value;
+            setCommentDrafts((previous) => ({ ...previous, [songId]: comment }));
+          }}
+        />
+        <button
+          type="button"
+          disabled={disabled || draft === undefined}
+          onClick={() => saveRating(songId, song.my_rating, draft)}
+        >
+          Save comment
+        </button>
+      </td>
+    );
+  }
+
   return (
     <>
     {!playlist && <>
@@ -77,12 +107,13 @@ export default function Search({ playlist }) {
       <input type="checkbox" id="year_checkbox"></input> <label for="year_checkbox">Year</label>
       <input type="checkbox" id="avg_rating_checkbox"></input> <label for="avg_rating_checkbox">Avg Rating</label>
       <hr></hr>
-      <input type="text" id="song_input" placeholder="Song Name"></input>
-      <input type="text" id="artist_input" placeholder="Artist Name"></input>
-      <input type="text" id="album_input" placeholder="Album Name"></input>
-      <input type="text" id="year_input" placeholder="Album Year"></input>
-      <input type="text" id="avg_rating_input" placeholder="Avg Rating"></input>
-      <br></br>
+      <div className="search-fields">
+        <input type="text" id="song_input" aria-label="Song name" placeholder="Song Name" />
+        <input type="text" id="artist_input" aria-label="Artist name" placeholder="Artist Name" />
+        <input type="text" id="album_input" aria-label="Album name" placeholder="Album Name" />
+        <input type="text" id="year_input" aria-label="Album year" placeholder="Album Year" />
+        <input type="text" id="avg_rating_input" aria-label="Average rating" placeholder="Avg Rating" />
+      </div>
       {/* <button onClick={() => {
         setSearchFields(null);
         setSongsFromBackend(setSongs, setError, getTextFromInput());
@@ -91,22 +122,25 @@ export default function Search({ playlist }) {
     </div>
 
     <br></br>
-    <table className="query-table">
-      <thead>
-        <tr>
-          <th scope="col">Queries</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><button onClick={() => {
-            setSearchFields(null);
-            setSongsFromBackend(setSongs, setError, `${getTextFromInput('song_input')}`);
-          }}>Search For Name</button></td>
-          <td></td>
-        </tr>
-      </tbody>
-    </table>
+    <div className="table-panel table-panel-wide">
+      <div className="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Queries</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td className="search-name-cell"><button onClick={() => {
+                setSearchFields(null);
+                setSongsFromBackend(setSongs, setError, `${getTextFromInput('song_input')}`);
+              }}>Search For Name</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
 
     <br></br>
 
@@ -122,89 +156,93 @@ export default function Search({ playlist }) {
         searchFields?.length === 0 ? (
           <p>{songs.length} matching rows; select a field to display columns.</p>
         ) : searchFields ? (
-          <table className="song-table">
-            <thead>
-              <tr>
-                {searchFields.map((field) => <th key={field.key} scope="col">{field.label}</th>)}
-              </tr>
-            </thead>
-            <tbody>
-              {songs.map((song) => (
-                <tr key={song._row_id}>
-                  {searchFields.map((field) => (
-                    <td key={field.key}>
-                      {song[field.key] ?? (field.key === 'average_rating' ? 'No ratings' : '')}
-                    </td>
+          <div className="table-panel table-panel-wide">
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    {searchFields.map((field) => <th key={field.key} scope="col">{field.label}</th>)}
+                    <th scope="col">Your rating</th>
+                    <th scope="col">Comment</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {songs.map((song) => (
+                    <tr key={song._row_id}>
+                      {searchFields.map((field) => (
+                        <td key={field.key}>
+                          {song[field.key] ?? (field.key === 'average_rating' ? 'No ratings' : '')}
+                        </td>
+                      ))}
+                      <td>
+                        <select
+                          aria-label={'Your rating for ' + (song.song_name ?? 'song ' + song._row_id)}
+                          value={song.my_rating ?? ''}
+                          disabled={savingRatings[song._row_id]}
+                          onChange={(event) => saveRating(song._row_id, Number(event.target.value))}
+                        >
+                          <option value="" disabled>Unrated</option>
+                          {[1, 2, 3, 4, 5].map((score) => (
+                            <option key={score} value={score}>{score}</option>
+                          ))}
+                        </select>
+                      </td>
+                      {renderCommentCell(song)}
+                    </tr>
                   ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                </tbody>
+              </table>
+            </div>
+          </div>
         ) : (
-        <table className="song-table">
-          <thead>
-            <tr>
-              <th scope="col">Song</th>
-              <th scope="col">Artist</th>
-              <th scope="col">Album</th>
-              <th scope="col">Year</th>
-              <th scope="col">Rating</th>
-              <th scope="col">Comment</th>
-            </tr>
-          </thead>
-          <tbody>
-            {songs.map((song) => (
-              <tr key={song.song_id}>
-                <td>
-                  {song.spotify_track_id
-                    ? <a href={'https://open.spotify.com/track/' + song.spotify_track_id}>{song.song_name}</a>
-                    : song.song_name}
-                </td>
-                <td>{song.artist_name}</td>
-                <td>{song.album_name}</td>
-                <td>{song.year_produced}</td>
+        <div className="table-panel table-panel-wide">
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Song</th>
+                  <th scope="col">Artist</th>
+                  <th scope="col">Album</th>
+                  <th scope="col">Year</th>
+                  <th scope="col">Rating</th>
+                  <th scope="col">Comment</th>
+                </tr>
+              </thead>
+              <tbody>
+                {songs.map((song) => (
+                  <tr key={song.song_id}>
+                    <td>
+                      {song.spotify_track_id
+                        ? <a href={'https://open.spotify.com/track/' + song.spotify_track_id}>{song.song_name}</a>
+                        : song.song_name}
+                    </td>
+                    <td>{song.artist_name}</td>
+                    <td>{song.album_name}</td>
+                    <td>{song.year_produced}</td>
 
-                <td>
-                  <select
-                    aria-label={'Rating for ' + song.song_name}
-                    value={song.my_rating ?? ''}
-                    aria-describedby="rating-error"
-                    disabled={savingRatings[song.song_id]}
-                    onChange={(event) => saveRating(song.song_id, Number(event.target.value))}
-                  >
-                    <option value="" disabled>Unrated</option>
-                    {[1, 2, 3, 4, 5].map((score) => (
-                      <option key={score} value={score}>{score}</option>
-                    ))}
-                  </select>
-                </td>
-                <td>
-                  <textarea
-                    aria-label={'Rating comment for ' + song.song_name}
-                    rows={2}
-                    maxLength={100}
-                    value={commentDrafts[song.song_id] ?? song.my_rating_comment ?? ''}
-                    disabled={song.my_rating == null || savingRatings[song.song_id]}
-                    onChange={(event) => {
-                      const comment = event.target.value;
-                      setCommentDrafts((previous) => ({ ...previous, [song.song_id]: comment }));
-                    }}
-                  />
-                  <button
-                    type="button"
-                    disabled={song.my_rating == null || savingRatings[song.song_id]
-                      || commentDrafts[song.song_id] === undefined}
-                    onClick={() => saveRating(song.song_id, song.my_rating, commentDrafts[song.song_id])}
-                  >
-                    Save comment
-                  </button>
-                </td>
+                    <td>
+                      <select
+                        aria-label={'Rating for ' + song.song_name}
+                        value={song.my_rating ?? ''}
+                        aria-describedby="rating-error"
+                        disabled={savingRatings[song.song_id]}
+                        onChange={(event) => saveRating(song.song_id, Number(event.target.value))}
+                      >
+                        <option value="" disabled>Unrated</option>
+                        {[1, 2, 3, 4, 5].map((score) => (
+                          <option key={score} value={score}>{score}</option>
+                        ))}
+                      </select>
+                    </td>
+                    {renderCommentCell(song)}
 
 
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
         )
       )}
     </main>
@@ -245,6 +283,7 @@ async function testNewSearch(setSongs, setError, setSearchFields) {
   try {
     const response = await fetch('http://127.0.0.1:5001/api/songs/search', {
       method: 'POST',
+      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         req_song: Boolean(song),

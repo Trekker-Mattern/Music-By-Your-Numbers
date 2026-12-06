@@ -1,9 +1,13 @@
 const db = require('../../server/db');
 
-async function search(song, artist, album, year, avgRating) {
-  const selectFields = [];
+async function search(song, artist, album, year, avgRating, userId) {
+  const selectFields = [
+    'song.song_id AS _row_id',
+    'my_rating.val AS my_rating',
+    'my_rating.rating_comment AS my_rating_comment',
+  ];
   const whereConditions = [];
-  const values = [];
+  const values = [userId ?? null];
   const includeAvgRating = avgRating.show || avgRating.search;
 
   if (song.show) selectFields.push('song.song_name');
@@ -44,11 +48,14 @@ async function search(song, artist, album, year, avgRating) {
        ) AS song_avg ON song_avg.song_id = song.song_id`
     : '';
   const query = `
-    SELECT song.song_id AS _row_id, ${selectFields.join(', ')}
+    SELECT ${selectFields.join(', ')}
     FROM song
     INNER JOIN album ON song.album_id = album.album_id
     INNER JOIN artist ON album.artist_id = artist.artist_id
     ${avgRatingJoin}
+    LEFT JOIN rating AS my_rating
+      ON my_rating.song_id = song.song_id
+     AND my_rating.posted_user = ?
     ${whereClause}
     ORDER BY album.album_name, song.song_name, song.song_id
   `;
