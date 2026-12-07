@@ -18,7 +18,7 @@
     padding: 1rem;
     background: #f6f8f4;
     border: 1px solid #dce5d9;
-    border-radius: 14px;
+    border-radius: 12px;
 }
 
 .search-fields input[type="text"] {
@@ -41,4 +41,128 @@
 .search-fields input:focus-visible {
     outline: 2px solid #174533;
     outline-offset: 2px;
+}
+
+
+input[type="checkbox"] {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    accent-color: #174533;
+}
+
+.checkbox-group {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    width: 75%;
+    margin: 0 auto;
+}
+
+label[htmlfor="explicit"] {
+    display: flex;
+    align-items: center;
+    align-self: center;
+    gap: 0.5rem;
+    margin: 1rem 0;
+    font-size: 2rem;
+    line-height: 1;
+    color: #17221a;
+    cursor: pointer;
+}
+
+.SearchBox {
+    font-family: 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: #17221a;
+    border: 3px solid #dce5d9;
+    background: #f6f8f4;
+    border-radius: 12px;
+    height: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    flex: 1 1 0;
+    width: auto;
+    max-width: 1100px;
+    min-height: 100%;
+    margin: 10px auto;
+}
+
+.SearchBox:hover {
+    border-color: #1c553f;
+    background: #e6f0e8;
+}
+
+.SearchBox label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.SearchBox label span {
+    transform: translateY(-2px);
+}
+
+.comment-editor {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.comment-textarea {
+    display: block;
+    box-sizing: border-box;
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    max-width: 280px;
+    padding: 0.7rem 0.8rem;
+    background: #fff;
+    color: #17221a;
+    border: 1px solid #a9bdaa;
+    border-radius: 8px;
+    resize: none;
+}
+
+.comment-editor button {
+    display: block;
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.comment-textarea:focus-visible {
+    outline: 2px solid #174533;
+    outline-offset: 2px;
+}
+
+.rating-select {
+    width: 100%;
+    min-width: 0;
+    max-width: 280px;
+    padding: 0.7rem 0.8rem;
+    background: #dce5d9;
+    color: #17221a;
+    border: 1px solid #a9bdaa;
+    border-radius: 8px;
+}
+.rating-select:focus-visible {
+    outline: 4px solid #174533;
+    outline-offset: 2px;
+}
+.rating-select option {
+    background: #dce5d9;
+    color: #174533;
+}
+.rating-select :hover {
+    background: #174533;
+    color: #dce5d9;
 }

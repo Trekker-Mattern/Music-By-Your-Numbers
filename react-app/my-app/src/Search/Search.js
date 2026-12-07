@@ -8,6 +8,7 @@ export default function Search({ playlist }) {
   const [error, setError] = useState('');
   const [ratingError, setRatingError] = useState('');
   const [searchFields, setSearchFields] = useState(null);
+  const [visibleSearchFields, setVisibleSearchFields] = useState({});
   
   const [commentDrafts, setCommentDrafts] = useState({});
   const [savingRatings, setSavingRatings] = useState({});
@@ -65,60 +66,47 @@ export default function Search({ playlist }) {
     }
   }
 
-  function renderCommentCell(song) {
-    const songId = song.song_id ?? song._row_id;
-    const songLabel = song.song_name ?? 'song ' + songId;
-    const draft = commentDrafts[songId];
-    const disabled = song.my_rating == null || savingRatings[songId];
-
-    return (
-      <td>
-        <textarea
-          aria-label={'Rating comment for ' + songLabel}
-          rows={2}
-          maxLength={100}
-          value={draft ?? song.my_rating_comment ?? ''}
-          disabled={disabled}
-          onChange={(event) => {
-            const comment = event.target.value;
-            setCommentDrafts((previous) => ({ ...previous, [songId]: comment }));
-          }}
-        />
-        <button
-          type="button"
-          disabled={disabled || draft === undefined}
-          onClick={() => saveRating(songId, song.my_rating, draft)}
-        >
-          Save comment
-        </button>
-      </td>
-    );
-  }
+  
 
   return (
     <>
     {!playlist && <>
     <div id="searchpage">
       <h1>Search Page</h1>
-      <p>This is the search page content.</p>
-      <input type="checkbox" id="song_checkbox"></input><label for="song_checkbox">Song</label>
-      <input type="checkbox" id="artist_checkbox"></input> <label for="artist_checkbox">Artist</label>
-      <input type="checkbox" id="album_checkbox"></input> <label for="album_checkbox">Album</label>
-      <input type="checkbox" id="year_checkbox"></input> <label for="year_checkbox">Year</label>
-      <input type="checkbox" id="avg_rating_checkbox"></input> <label for="avg_rating_checkbox">Avg Rating</label>
-      <hr></hr>
-      <div className="search-fields">
-        <input type="text" id="song_input" aria-label="Song name" placeholder="Song Name" />
-        <input type="text" id="artist_input" aria-label="Artist name" placeholder="Artist Name" />
-        <input type="text" id="album_input" aria-label="Album name" placeholder="Album Name" />
-        <input type="text" id="year_input" aria-label="Album year" placeholder="Album Year" />
-        <input type="text" id="avg_rating_input" aria-label="Average rating" placeholder="Avg Rating" />
+      <br></br>
+      <div className="checkbox-group">
+        <div className="SearchBox">
+          <label><input type="checkbox" id="song_checkbox" checked={!!visibleSearchFields.song} onChange={(event) => setVisibleSearchFields((fields) => ({ ...fields, song: event.target.checked }))} /><span>Song</span></label>
+        </div>
+        <div className="SearchBox">
+          <label><input type="checkbox" id="artist_checkbox" checked={!!visibleSearchFields.artist} onChange={(event) => setVisibleSearchFields((fields) => ({ ...fields, artist: event.target.checked }))} /><span>Artist</span></label>
+        </div>
+        <div className="SearchBox">
+          <label><input type="checkbox" id="album_checkbox" checked={!!visibleSearchFields.album} onChange={(event) => setVisibleSearchFields((fields) => ({ ...fields, album: event.target.checked }))} /><span>Album</span></label>
+        </div>
+        <div className="SearchBox">
+          <label><input type="checkbox" id="year_checkbox" checked={!!visibleSearchFields.year} onChange={(event) => setVisibleSearchFields((fields) => ({ ...fields, year: event.target.checked }))} /><span>Year</span></label>
+        </div>
+        <div className="SearchBox">
+          <label><input type="checkbox" id="avg_rating_checkbox" checked={!!visibleSearchFields.avgRating} onChange={(event) => setVisibleSearchFields((fields) => ({ ...fields, avgRating: event.target.checked }))} /><span>Avg Rating</span></label>
+        </div>
       </div>
-      {/* <button onClick={() => {
-        setSearchFields(null);
-        setSongsFromBackend(setSongs, setError, getTextFromInput());
-      }}>Search</button> */}
-      <button onClick={() => testNewSearch(setSongs, setError, setSearchFields)}>Search New</button>
+      <hr></hr>
+      {
+        visibleSearchFields.song || visibleSearchFields.artist || visibleSearchFields.album || visibleSearchFields.year || visibleSearchFields.avgRating ? 
+
+      <>
+        <div className="search-fields">
+          {visibleSearchFields.song && <input type="text" id="song_input" aria-label="Song name" placeholder="Song Name" />}
+          {visibleSearchFields.artist && <input type="text" id="artist_input" aria-label="Artist name" placeholder="Artist Name" />}
+          {visibleSearchFields.album && <input type="text" id="album_input" aria-label="Album name" placeholder="Album Name" />}
+          {visibleSearchFields.year && <input type="text" id="year_input" aria-label="Album year" placeholder="Album Year" />}
+          {visibleSearchFields.avgRating && <input type="text" id="avg_rating_input" aria-label="Average rating" placeholder="Avg Rating" />}
+        </div>
+        <button onClick={() => testNewSearch(setSongs, setError, setSearchFields)}>Search From Field(s)</button>
+      </>
+      : null
+      }
     </div>
 
     <br></br>
@@ -176,18 +164,19 @@ export default function Search({ playlist }) {
                       ))}
                       <td>
                         <select
+                          className="rating-select"
                           aria-label={'Your rating for ' + (song.song_name ?? 'song ' + song._row_id)}
                           value={song.my_rating ?? ''}
                           disabled={savingRatings[song._row_id]}
                           onChange={(event) => saveRating(song._row_id, Number(event.target.value))}
                         >
-                          <option value="" disabled>Unrated</option>
+                          <option value="" disabled hidden></option>
                           {[1, 2, 3, 4, 5].map((score) => (
                             <option key={score} value={score}>{score}</option>
                           ))}
                         </select>
                       </td>
-                      {renderCommentCell(song)}
+                      {renderCommentCell(song, commentDrafts, setCommentDrafts, savingRatings, saveRating)}
                     </tr>
                   ))}
                 </tbody>
@@ -222,19 +211,20 @@ export default function Search({ playlist }) {
 
                     <td>
                       <select
+                        className="rating-select"
                         aria-label={'Rating for ' + song.song_name}
                         value={song.my_rating ?? ''}
                         aria-describedby="rating-error"
                         disabled={savingRatings[song.song_id]}
                         onChange={(event) => saveRating(song.song_id, Number(event.target.value))}
                       >
-                        <option value="" disabled>Unrated</option>
+                        <option value="" disabled hidden></option>
                         {[1, 2, 3, 4, 5].map((score) => (
                           <option key={score} value={score}>{score}</option>
                         ))}
                       </select>
                     </td>
-                    {renderCommentCell(song)}
+                    {renderCommentCell(song, commentDrafts, setCommentDrafts, savingRatings, saveRating)}
 
 
                   </tr>
@@ -353,3 +343,36 @@ function getValuesFromCheckboxes() {
     avgRating: avgRatingCheckbox ? avgRatingCheckbox.checked : false
   };
 }
+
+function renderCommentCell(song, commentDrafts, setCommentDrafts, savingRatings, saveRating) {
+    const songId = song.song_id ?? song._row_id;
+    const songLabel = song.song_name ?? 'song ' + songId;
+    const draft = commentDrafts[songId];
+    const disabled = song.my_rating == null || savingRatings[songId];
+
+    return (
+      <td>
+        <div className="comment-editor">
+          <textarea
+            className="comment-textarea"
+            aria-label={'Rating comment for ' + songLabel}
+            rows={2}
+            maxLength={100}
+            value={draft ?? song.my_rating_comment ?? ''}
+            disabled={disabled}
+            onChange={(event) => {
+              const comment = event.target.value;
+              setCommentDrafts((previous) => ({ ...previous, [songId]: comment }));
+            }}
+          />
+          <button
+            type="button"
+            disabled={disabled || draft === undefined}
+            onClick={() => saveRating(songId, song.my_rating, draft)}
+          >
+            Save comment
+          </button>
+        </div>
+      </td>
+    );
+  }
