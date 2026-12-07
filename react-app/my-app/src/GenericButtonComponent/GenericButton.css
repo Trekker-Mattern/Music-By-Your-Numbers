@@ -1,0 +1,28 @@
+.generic-button {
+    background-color: #2D6A4F;
+    color: #D8F3DC;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+}
+
+.generic-button:hover {
+    background-color: #40916C;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+}
+
+.generic-button:active {
+    background-color: #1B4332;
+    transform: translateY(0);
+}
+
+.generic-button:focus {
+    outline: 2px solid #74C69D;
+    outline-offset: 3px;
+}
