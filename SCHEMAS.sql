@@ -98,4 +98,13 @@ ALTER TABLE rating DROP FOREIGN KEY user_key;
 ALTER TABLE rating ADD FOREIGN KEY user_key(posted_user) REFERENCES user(uid) ON DELETE CASCADE;
 
 
+---------------------------------------------------------------------------
+-- Adding Indexes
+---------------------------------------------------------------------------
 
+CREATE OR REPLACE INDEX idx_artist_name ON artist (artist_name);
+CREATE OR REPLACE INDEX idx_album_name ON album (album_name);
+CREATE OR REPLACE INDEX idx_song_name ON song (song_name);
+CREATE OR REPLACE INDEX idx_playlist_name ON playlist (playlist_name);
+CREATE OR REPLACE INDEX idx_rating_user ON rating (posted_user);
+CREATE OR REPLACE INDEX idx_rating_song ON rating (song_id);
