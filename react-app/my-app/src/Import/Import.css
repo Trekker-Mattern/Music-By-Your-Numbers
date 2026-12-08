@@ -1,0 +1,50 @@
+.playlist-import-form label {
+    display: block;
+    margin-bottom: 0.4rem;
+}
+
+.playlist-link-row {
+    display: flex;
+    align-items: stretch;
+    gap: 0.6rem;
+    max-width: 620px;
+    margin-inline: auto;
+}
+
+.playlist-link-row .search-fields {
+    box-sizing: border-box;
+    display: block;
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    height: 44px;
+    margin: 0;
+    padding: 0 0.8rem;
+    background: #fff;
+    color: #17221a;
+    border: 1px solid #a9bdaa;
+    border-radius: 8px;
+}
+
+.playlist-link-row .search-fields:focus {
+    outline: 2px solid #174533;
+    border-color: #1c553f;
+    box-shadow: 0 0 0 2px #1c553f33;
+}
+
+.playlist-link-row > button {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    height: 44px;
+    margin: 0;
+    padding: 0 1rem;
+    white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+    .playlist-link-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
