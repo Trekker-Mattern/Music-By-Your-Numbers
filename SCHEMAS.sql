@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS rating (
     rating_comment VARCHAR(100),
     posted_user INT NOT NULL,
     FOREIGN KEY (posted_user)
-        REFERENCES user (uid)
+        REFERENCES user (uid),
     UNIQUE (posted_user, song_id)
 );
 
@@ -59,7 +59,7 @@ CREATE TABLE IF NOT EXISTS playlist (
     imported_by INT,
     FOREIGN KEY (imported_by)
         REFERENCES user (uid),
-        UNIQUE (imported_by, spotify_playlist_id)
+    UNIQUE (imported_by, spotify_playlist_id)
 );
 
 CREATE TABLE IF NOT EXISTS playlist_songs (
