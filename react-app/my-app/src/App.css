@@ -97,6 +97,6 @@ button:hover {
 }
 
 .table-panel.table-panel-wide {
-  width: min(1100px, calc(100% - 2rem));
+  width: 90%;
 }
 

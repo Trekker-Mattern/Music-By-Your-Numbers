@@ -111,25 +111,28 @@ export default function Search({ playlist }) {
     </div>
 
     <br></br>
-    <div className="table-panel table-panel-wide">
-      <div className="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Queries</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td className="search-name-cell"><button onClick={() => {
-                setSearchFields(null);
-                setSongsFromBackend(setSongs, setError, `${getTextFromInput('song_input')}`);
-              }}>Search For Name</button></td>
-            </tr>
-          </tbody>
-        </table>
+    {/*
+      <div className="table-panel table-panel-wide">
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Queries</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td className="search-name-cell"><button onClick={() => {
+                  setSearchFields(null);
+                  setSongsFromBackend(setSongs, setError, `${getTextFromInput('song_input')}`);
+                }}>Search For Name</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
+
+    */}
 
     <br></br>
 
@@ -139,7 +142,7 @@ export default function Search({ playlist }) {
       <h1>{playlist ? playlist.playlist_name : 'Songs'}</h1>
       {ratingError && <p id="rating-error" role="alert">{ratingError}</p>}
       {error && <p role="alert">Could not load songs. {error}</p>}
-      {!error && songs === null && <p>{playlist ? 'Loading playlist songs…' : 'Search for songs to display them here.'}</p>}
+      {!error && songs === null && <p>{playlist ? 'Loading playlist songs…' : 'Click a search field to start displaying songs.'}</p>}
       {songs?.length === 0 && <p>No songs found.</p>}
       {songs?.length > 0 && (
         searchFields?.length === 0 ? (
