@@ -12,6 +12,7 @@ export default function Search({ playlist }) {
   
   const [commentDrafts, setCommentDrafts] = useState({});
   const [savingRatings, setSavingRatings] = useState({});
+  const isGroupedSearch = songs?.[0]?._group_level === 'album' || songs?.[0]?._group_level === 'artist';
 
   useEffect(() => {
     if (!playlist) return;
@@ -150,7 +151,7 @@ export default function Search({ playlist }) {
                 <thead>
                   <tr>
                     {searchFields.map((field) => <th key={field.key} scope="col">{field.label}</th>)}
-                    <th scope="col">Your rating</th>
+                    <th scope="col">{isGroupedSearch ? 'Your average rating' : 'Your rating'}</th>
                     <th scope="col">Comment</th>
                   </tr>
                 </thead>
@@ -162,7 +163,10 @@ export default function Search({ playlist }) {
                           {song[field.key] ?? (field.key === 'average_rating' ? 'No ratings' : '')}
                         </td>
                       ))}
-                      <td>
+                      {isGroupedSearch ? (
+                        <td>{song.my_rating ?? 'No ratings'}</td>
+                      ) : (
+                        <td>
                         <select
                           className="rating-select"
                           aria-label={'Your rating for ' + (song.song_name ?? 'song ' + song._row_id)}
@@ -175,8 +179,9 @@ export default function Search({ playlist }) {
                             <option key={score} value={score}>{score}</option>
                           ))}
                         </select>
-                      </td>
-                      {renderCommentCell(song, commentDrafts, setCommentDrafts, savingRatings, saveRating)}
+                        </td>
+                      )}
+                      {isGroupedSearch ? <td>{song.my_rating_comment ?? ''}</td> : renderCommentCell(song, commentDrafts, setCommentDrafts, savingRatings, saveRating)}
                     </tr>
                   ))}
                 </tbody>
