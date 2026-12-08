@@ -122,7 +122,7 @@ export default function Import({ onSelectPlaylist }) {
           <button type="button" disabled={busy || !preview.tracks.length} onClick={importPlaylist}>
             Import playlist
           </button>
-          <ul>
+          <ul style="list-style-type:none">
             {preview.tracks.map(track => (
               <li key={track.id}>
                 <a href={'https://open.spotify.com/track/' + track.id}>{track.name}</a> — {track.artists}
