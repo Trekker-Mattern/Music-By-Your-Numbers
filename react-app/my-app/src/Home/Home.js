@@ -9,6 +9,7 @@ export default function Home() {
             <h3>Created by: <a href="https://github.com/Trekker-Mattern">Trekker Mattern</a>,
             <a href="https://github.com/evanengelhardt1" >Evan Englehardt</a>,
             <a>Zachary Cotton</a></h3>
+            <hr></hr>
             <Profile>
             <RatedSongs />
             </Profile>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import './Import.css';
 
 // Requests go to Express, which calls Spotify using the signed-in user's token.
 const api = 'http://127.0.0.1:5001/api/spotify/playlists';
@@ -88,22 +89,26 @@ export default function Import({ onSelectPlaylist }) {
     <section>
       <h1>Import a Spotify playlist</h1>
       {/* This form controls the link entry and preview action. */}
-      <form onSubmit={previewPlaylist}>
-        <label htmlFor="spotify-playlist-link">Spotify playlist link</label>{' '}
-        <input
-          id="spotify-playlist-link"
-          type="url"
-          required
-          disabled={busy}
-          value={link}
-          onChange={(event) => {
-            setLink(event.target.value);
-            // A different link needs a new preview before it can be imported.
-            setPreview(null);
-            setMessage('');
-          }}
-        />{' '}
-        <button type="submit" disabled={busy}>Preview playlist</button>
+      <form className="playlist-import-form" onSubmit={previewPlaylist}>
+        <label htmlFor="spotify-playlist-link">Spotify playlist link</label>
+        <div className="playlist-link-row">
+          <input
+            id="spotify-playlist-link"
+            className="search-fields"
+            autoComplete="off"
+            type="url"
+            required
+            disabled={busy}
+            value={link}
+            onChange={(event) => {
+              setLink(event.target.value);
+              // A different link needs a new preview before it can be imported.
+              setPreview(null);
+              setMessage('');
+            }}
+          />
+          <button type="submit" disabled={busy}>Preview playlist</button>
+        </div>
       </form>
       {busy && <p role="status">Working with Spotify…</p>}
       {error && <p role="alert">{error}</p>}

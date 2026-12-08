@@ -1,10 +1,14 @@
 .App {
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
 }
 
 .App-header {
   background-color: #46474b;
-  min-height: 100vh;
+  min-height: 10vh;
+  margin-top: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -93,5 +97,6 @@ button:hover {
 }
 
 .table-panel.table-panel-wide {
-  width: min(1100px, calc(100% - 2rem));
+  width: 90%;
 }
+

@@ -12,7 +12,7 @@ ALTER TABLE album
   MODIFY album_id INT NOT NULL AUTO_INCREMENT,
   MODIFY album_name VARCHAR(255),
   ADD spotify_album_id VARCHAR(22) COLLATE utf8mb4_bin UNIQUE,
-  DROP CHECK song_count_constraint,
+  DROP CONSTRAINT song_count_constraint,
   ADD CONSTRAINT song_count_constraint CHECK (song_count >= 1);
 ALTER TABLE song
   MODIFY song_id INT NOT NULL AUTO_INCREMENT,
